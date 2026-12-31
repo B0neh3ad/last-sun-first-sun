@@ -100,7 +100,7 @@ footer{background:var(--deep);padding-block:24px;font-size:14px;color:var(--soft
 <div id="count" aria-hidden="true"></div><p id="told" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
 <p id="hint">끌어서 둘러보세요</p>
 <div id="nav"><div id="comp" role="img" aria-label="나침반"><div id="dial"><span style="--a:0deg"><b>북</b></span><span style="--a:90deg"><b>동</b></span><span style="--a:180deg"><b>남</b></span><span style="--a:270deg"><b>서</b></span><u id="dS"></u><u id="dR"></u></div></div>
-<button id="back" title="해가 지는 쪽과 뜨는 쪽으로 시선 돌리기">해돋이</button><button id="in" aria-label="확대">+</button><button id="out" aria-label="축소">−</button><button id="full" aria-pressed="false">크게</button></div>
+<button id="back" title="해가 지는 쪽과 뜨는 쪽으로 시선 돌리기">해돋이</button><button id="stars" aria-pressed="false" hidden>별자리</button><button id="in" aria-label="확대">+</button><button id="out" aria-label="축소">−</button><button id="full" aria-pressed="false">크게</button></div>
 <div id="pair"><div class="in">
 <article><label for="setAt">올해 마지막 해넘이</label><div class="t" id="tS">17:23</div><p class="left" id="lS"></p><select id="setAt"></select></article>
 <article><label for="riseAt">새해 첫 해돋이</label><div class="t" id="tR">07:47</div><p class="left" id="lR"></p><select id="riseAt"></select></article>
@@ -127,8 +127,9 @@ footer{background:var(--deep);padding-block:24px;font-size:14px;color:var(--soft
 <div class="row"><button id="send">한마디 남기기</button><button id="del" type="button" hidden>내 글 지우기</button></div><p id="msg" role="status" class="note" style="margin:0"></p></form>
 <div id="wall"></div></div></div></section>
 </main>
-<footer><div class="in">해발 0m에서 해의 윗부분이 지평선에 닿는 시각을 계산했고, 한국천문연구원 발표를 보도한 <a href="https://www.newsis.com/view/NISX20261228_0003925808">기사</a>의 주요 지역 시각과 분 단위로 맞춰 봤습니다. 산이나 건물이 있으면 실제로는 해가 더 일찍 지고 더 늦게 뜹니다. 3D 풍경에서 해가 지고 뜨는 방향과 지나가는 길도 고른 지역의 실제 방위각과 고도를 계산한 것입니다. 바다와 섬은 상상한 풍경이고, 해는 보기 좋게 실제보다 크게 그렸습니다. 방위각은 진북을 0°로 잰 값입니다.</div></footer>
+<footer><div class="in">해발 0m에서 해의 윗부분이 지평선에 닿는 시각을 계산했고, 한국천문연구원 발표를 보도한 <a href="https://www.newsis.com/view/NISX20261228_0003925808">기사</a>의 주요 지역 시각과 분 단위로 맞춰 봤습니다. 산이나 건물이 있으면 실제로는 해가 더 일찍 지고 더 늦게 뜹니다. 3D 풍경에서 해가 지고 뜨는 방향과 지나가는 길도 고른 지역의 실제 방위각과 고도를 계산한 것입니다. 별자리도 그 지역과 시각에 실제로 보이는 자리에 있고, 달과 행성은 그리지 않았습니다. 별 자료는 <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>에서 가져왔습니다. 바다와 섬은 상상한 풍경이고, 해는 보기 좋게 실제보다 크게 그렸습니다. 방위각은 진북을 0°로 잰 값입니다.</div></footer>
 <script src="three.min.js"></script>
+<script src="sky.js"></script>
 <script>
 {
 // NOAA 태양 위치 식. 해발 0m, 해의 윗변이 지평선에 닿는 순간(고도 -0.833도).
@@ -184,6 +185,9 @@ const alt=(t,p)=>{const{dec,eot}=solar(t),m=(t/6e4)%1440,h=((m+eot+4*p.lon)/4-18
 const azim=(t,p)=>{const{dec,eot}=solar(t),h=(((t/6e4)%1440+eot+4*p.lon)/4-180)*RAD,f=p.lat*RAD;
   return(Math.atan2(-Math.cos(dec)*Math.sin(h),Math.sin(dec)*Math.cos(f)-Math.cos(dec)*Math.cos(h)*Math.sin(f))/RAD+360)%360};
 for(const p of P){p.setAz=azim(p.set,p);p.riseAz=azim(p.rise,p)}
+// 적도 좌표를 풍경 좌표(동 x, 위 y, 남 z)로 돌리는 행렬. 지역과 시각에 따라 별이 뜨고 진다
+const skyTurn=(t,lat,lon)=>{const g=(280.46061837+360.98564736629*(t/864e5+2440587.5-2451545)+lon)*RAD,c=Math.cos(g),n=Math.sin(g),C=Math.cos(lat*RAD),N=Math.sin(lat*RAD);
+  return[-n,c,0, C*c,C*n,N, N*c,N*n,-C]};
 /* 3D 풍경: 동쪽 +x, 북쪽 -z. 눈높이에서 사방을 둘러본다. */
 const W=[[-16,'0a1026','101b3a','1b2c50'],[-8,'141d49','43306d','8f4668'],[-2,'2c3474','94487a','f47a52'],[1.5,'3f4d8f','cb6480','ffa05c'],[9,'5b8ac6','a3bedb','f9dcae'],[30,'3f80ca','8abae4','d5e8f4']];
 const E=[[-16,'081226','0e2140','17355a'],[-8,'102750','345283','b57391'],[-2,'22548a','8a9ac2','ffa48c'],[1.5,'3f82b8','f3b3a4','ffd98a'],[9,'4c97d2','a8d0e8','fdebc0'],[30,'3f8bd0','8fc6ea','dcf0f7']];
@@ -198,7 +202,7 @@ function build(){
   const T=THREE,gl=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
   const scene=new T.Scene,cam=new T.PerspectiveCamera(60,1,.1,9000);cam.position.set(0,5.1,0);cam.rotation.order='YXZ';
   const V=()=>({value:new T.Vector3}),F=v=>({value:v});
-  const U={W0:V(),W1:V(),W2:V(),E0:V(),E1:V(),E2:V(),sW:V(),sE:V(),lit:{value:new T.Vector2},cW:V(),cE:V(),night:F(0),time:F(0),px:F(1),fd:{value:[0,1,2,3].map(()=>new T.Vector2(0,1))},fc:{value:[0,1,2,3].map(()=>new T.Vector3)},fl:V()};
+  const U={W0:V(),W1:V(),W2:V(),E0:V(),E1:V(),E2:V(),sW:V(),sE:V(),lit:{value:new T.Vector2},cW:V(),cE:V(),night:F(0),time:F(0),px:F(1),fd:{value:[0,1,2,3].map(()=>new T.Vector2(0,1))},fc:{value:[0,1,2,3].map(()=>new T.Vector3)},fl:V(),turn:{value:new T.Matrix3},gz:V(),vp:{value:new T.Vector2(1,1)},show:F(1)};
   const lib=`uniform vec3 W0,W1,W2,E0,E1,E2,sW,sE,cW,cE;uniform vec2 lit;uniform float night,time,px;uniform vec2 fd[4];uniform vec3 fc[4];uniform vec3 fl;
   float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -216,11 +220,27 @@ function build(){
     float a=dot(n,sW),b=dot(n,sE);
     c=mix(c,mix(cW,vec3(1.,.95,.7),.8),smoothstep(.99845,.99858,a)*step(.01,lit.x));c=mix(c,vec3(1.,.995,.93),smoothstep(.99845,.99858,b)*step(.01,lit.y));
     c+=(hash(gl_FragCoord.xy)-.5)/160.;gl_FragColor=vec4(c,1.);}`,{side:T.BackSide,depthWrite:false}));scene.add(dome);
-  // 별
-  {const n=1100,p=new Float32Array(n*3),s=new Float32Array(n);for(let i=0;i<n;i++){const a=rnd()*6.283,y=.03+rnd()*.95,r=Math.sqrt(1-y*y);p.set([Math.cos(a)*r*7000,y*7000,Math.sin(a)*r*7000],i*3);s[i]=.9+rnd()**5*2.6}
-   const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('s',new T.BufferAttribute(s,1));
-   scene.add(new T.Points(g,mat(`attribute float s;uniform float px;varying float q;varying vec3 d;void main(){q=s;d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=s*px*1.5;}`,
-   `varying float q;varying vec3 d;void main(){float l=dot(skyAt(d),vec3(.35));gl_FragColor=vec4(1.,.97,.9,smoothstep(.5,.12,length(gl_PointCoord-.5))*smoothstep(.36,.12,l)*(.6+.4*sin(time*1.7+q*90.)));}`,{transparent:true,depthWrite:false,blending:T.AdditiveBlending})))}
+  // 별과 별자리: 실제 별의 적경과 적위
+  for(let i=0;i<3300;i++)rnd(); // 섬과 나무의 모양이 바뀌지 않도록 난수 순서를 맞춘다
+  if(self.SKY_OK=typeof SKY==='object'){
+    const eq=(ra,de)=>{ra*=RAD/100;de*=RAD/100;return[Math.cos(de)*Math.cos(ra),Math.cos(de)*Math.sin(ra),Math.sin(de)]},buf=(g,n,a,k)=>g.setAttribute(n,new T.Float32BufferAttribute(a,k));
+    const glow={transparent:true,depthWrite:false,blending:T.AdditiveBlending},put3=m=>{m.frustumCulled=false;scene.add(m)};
+    const place=`uniform mat3 turn;uniform vec3 gz;uniform vec2 vp;varying vec3 d;varying float near;vec4 put(vec3 e){d=turn*e;near=smoothstep(.72,.95,dot(d,gz));return projectionMatrix*viewMatrix*vec4(d*7000.+cameraPosition,1.);}`;
+    const dark=`uniform float show;varying vec3 d;varying float near;float dk(){return smoothstep(.36,.12,dot(skyAt(normalize(d)),vec3(.35)))*smoothstep(.0,.07,d.y);}`;
+    {const p=[],q=[],c=[];for(let i=0;i<SKY.stars.length;i+=4){const[a,b,m,v]=SKY.stars.slice(i,i+4);p.push(...eq(a,b));q.push(m/10);const k=cut((v/10+.1)/1.6,0,1);c.push(...(k<.35?mix([.72,.83,1],[1,1,1],k/.35):mix([1,1,1],[1,.72,.45],(k-.35)/.65)))}
+     const g=new T.BufferGeometry;buf(g,'position',p,3);buf(g,'m',q,1);buf(g,'c',c,3);
+     put3(new T.Points(g,mat(place+`attribute float m;attribute vec3 c;uniform float px;varying vec4 k;void main(){gl_Position=put(position);k=vec4(c,m);gl_PointSize=px*(2.2+6.8*pow(max(0.,(5.6-m)/6.5),1.7));}`,
+     dark+`varying vec4 k;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(k.rgb,(smoothstep(1.,.25,r))*dk()*clamp(1.15-k.a*.14,.35,1.)*(.82+.18*sin(time*2.1+k.a*71.+d.x*50.)));}`,glow)))}
+    {const p=[];for(let i=0;i<SKY.lines.length;i+=2)p.push(...eq(SKY.lines[i],SKY.lines[i+1]));const g=new T.BufferGeometry;buf(g,'position',p,3);
+     put3(new T.LineSegments(g,mat(place+`void main(){gl_Position=put(position);}`,dark+`void main(){gl_FragColor=vec4(.62,.8,1.,dk()*show*mix(.16,.62,near));}`,glow)))}
+    // 이름표: 한 장의 그림에 모아 그리고, 화면에서 늘 같은 크기로 보인다
+    {const n=SKY.names.length,W=4,H=Math.ceil(n/W),c=document.createElement('canvas');c.width=1024;c.height=H*48;const x=c.getContext('2d'),tx=new T.CanvasTexture(c);tx.minFilter=T.LinearFilter;tx.generateMipmaps=false;
+     const write=()=>{x.clearRect(0,0,c.width,c.height);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='500 30px "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';SKY.names.forEach((v,i)=>x.fillText(v[0],i%W*256+128,(i/W|0)*48+25));tx.needsUpdate=true;dirty=true};
+     write();document.fonts?.load('500 30px "IBM Plex Sans KR"',SKY.names.map(v=>v[0]).join('')).then(write).catch(()=>{});
+     const p=[],o=[],u=[];SKY.names.forEach((v,i)=>{for(const[a,b]of[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){p.push(...eq(v[1],v[2]));o.push(a*2-1,b*2-1,v[3]);u.push((i%W+a)/W,1-((i/W|0)+1-b)/H)}});
+     const g=new T.BufferGeometry;buf(g,'position',p,3);buf(g,'o',o,3);buf(g,'t',u,2);const m=mat(place+`attribute vec3 o;attribute vec2 t;varying vec3 k;void main(){vec4 e=put(position);k=vec3(t,o.z);e.xy+=o.xy*vec2(128.,24.)*.56/vp*2.*e.w*.5*2.;gl_Position=e;}`,
+     dark+`uniform sampler2D ink;varying vec3 k;void main(){gl_FragColor=vec4(.95,.95,.86,texture2D(ink,k.xy).a*dk()*show*near*(k.z>2.5?.5:.95));}`,{transparent:true,depthWrite:false});m.uniforms={...U,ink:{value:tx}};put3(new T.Mesh(g,m))}
+  }
   // 바다
   const sea=new T.Mesh(new T.CircleGeometry(7800,96),mat(`varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   `varying vec3 w;
@@ -391,7 +411,7 @@ function build(){
     U.fl.value.multiplyScalar(.45)};
 
   let ratio=Math.min(1.75,devicePixelRatio||1),slow=0;
-  const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;gl.setPixelRatio(ratio);gl.setSize(w,h,false);cam.aspect=w/h;U.px.value=ratio;dirty=true};
+  const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;gl.setPixelRatio(ratio);gl.setSize(w,h,false);cam.aspect=w/h;U.px.value=ratio;U.vp.value.set(w,h);dirty=true};
   const ro=new ResizeObserver(size);ro.observe(cv);
   const cur={a:null,b:null,lw:null,le:null,w:null,e:null};
   render=(ms,dt)=>{
@@ -402,6 +422,11 @@ function build(){
     sky(W,cur.a).forEach((c,i)=>U['W'+i].value.set(...c));sky(E,cur.b).forEach((c,i)=>U['E'+i].value.set(...c));
     const aim=(u,al,az)=>u.value.set(Math.sin(az*RAD)*Math.cos(al*RAD),Math.sin(al*RAD),-Math.cos(az*RAD)*Math.cos(al*RAD));aim(U.sW,cur.a,cur.w);aim(U.sE,cur.b,cur.e);
     U.lit.value.set(cur.lw,cur.le);const sc=a=>mix([1,.44,.29],[1,.95,.78],cut((a+1)/9,0,1));U.cW.value.set(...sc(cur.a));U.cE.value.set(...mix(sc(cur.b),[1,.8,.45],.35));
+    // 두 지역 사이를 밤새 조금씩 옮겨 간다
+    {const q=cut((t-P[S].set)/(P[R].rise-P[S].set),0,1);U.turn.value.set(...skyTurn(t,P[S].lat+(P[R].lat-P[S].lat)*q,P[S].lon+(P[R].lon-P[S].lon)*q))}
+    {const y=view.yaw*RAD,c=view.pitch*RAD;U.gz.value.set(Math.sin(y)*Math.cos(c),Math.sin(c),-Math.cos(y)*Math.cos(c))}
+    U.show.value+=((t>=NY&&t<NY+SHOW?.35:1)-U.show.value)*Math.min(1,dt/400); // 불꽃놀이 때는 별자리를 흐리게
+    $('stars').hidden=!self.SKY_OK||Math.max(cur.a,cur.b)>-7;
     U.night.value=cut((-3-Math.max(cur.a,cur.b))/6,0,1);
     const s=still.matches?0:ms/1000;U.time.value=s%3600;
     boats.forEach((b,i)=>{b.position.y=.2+Math.sin(s*.9+i*2)*.18;b.rotation.z=Math.sin(s*.7+i)*.035;b.rotation.x=Math.sin(s*.8+i*3)*.05});
@@ -438,7 +463,9 @@ cv.addEventListener('wheel',e=>{if(!hero.classList.contains('big')&&!e.ctrlKey)r
 $('in').onclick=()=>zoom(1.25);$('out').onclick=()=>zoom(1/1.25);
 $('back').onclick=()=>{$('hint').hidden=true;view.auto=false;view.tilt=3;turn(other()?P[R].riseAz:P[S].setAz)};
 const other=()=>Math.sin((view.goal??view.yaw)*RAD)<0; // 서쪽을 보고 있으면 다음은 해돋이
+$('stars').onclick=()=>{const up=view.pitch>24;seen();view.tilt=up?3:44;dirty=true};
 function look(ms,dt){
+  $('stars').setAttribute('aria-pressed',(view.tilt??view.pitch)>24);
   if(view.tilt!==null){const d=view.tilt-view.pitch;if(Math.abs(d)<.05||still.matches){view.pitch=view.tilt;view.tilt=null}else view.pitch+=d*(1-Math.exp(-dt/420));dirty=true}
   put($('back'),other()?'해돋이':'해넘이');
   if(view.auto){const k=cut((at-P[S].set-15*6e4)/(P[R].rise-P[S].set-45*6e4),0,1);view.yaw=P[S].setAz+(P[R].riseAz-P[S].setAz)*k*k*(3-2*k)}
