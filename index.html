@@ -92,19 +92,21 @@ form button:disabled{opacity:.55;cursor:default}
 #wall article{background:#ffb79f;padding:16px 18px;border-radius:8px}
 #wall dl{margin:0}#wall dt{font-size:14px}#wall dd{margin:0 0 8px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
 #wall p{font-size:14px}
+#cv{transition:opacity .35s}
+#see{margin:8px 0 0 8px;pointer-events:auto;background:#0a2129a8}
 footer{background:var(--deep);padding-block:24px;font-size:14px;color:var(--soft)}
 @media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}#hero{height:clamp(540px,80svh,680px)}.row output{margin:0;width:100%}#pair select{width:100%}}
 </style></head><body>
 <main>
 <section id="hero"><canvas id="cv" tabindex="0" role="application" aria-label="사방을 둘러보는 3D 바다 풍경. 저녁에는 남서쪽으로 해가 지고 아침에는 남동쪽에서 해가 뜹니다. 화살표 키로 시선을 돌립니다."></canvas>
-<header><div class="in"><h1>마지막 해, 첫 해</h1><p id="who">2026년 12월 31일에서 2027년 1월 1일로</p><div id="ny"><span id="nyT"></span><button id="mid">미리 보기</button></div></div></header>
+<header><div class="in"><h1>마지막 해, 첫 해</h1><p id="who" role="status">2026년 12월 31일에서 2027년 1월 1일로</p><div id="ny"><span id="nyT"></span><button id="mid">미리 보기</button></div></div></header>
 <div id="count" aria-hidden="true"></div><p id="told" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
 <p id="hint">끌어서 둘러보세요</p>
 <div id="nav"><div id="comp" role="img" aria-label="나침반"><div id="dial"><span style="--a:0deg"><b>북</b></span><span style="--a:90deg"><b>동</b></span><span style="--a:180deg"><b>남</b></span><span style="--a:270deg"><b>서</b></span><u id="dS"></u><u id="dR"></u></div></div>
 <button id="back" title="해가 지는 쪽과 뜨는 쪽으로 시선 돌리기">해돋이</button><button id="stars" aria-pressed="false" hidden>별자리</button><div id="zoom"><button id="in" aria-label="확대">+</button><button id="out" aria-label="축소">−</button></div><button id="full" aria-pressed="false">크게</button><button id="snd" aria-pressed="false" title="파도와 음악, 불꽃 소리">소리</button></div>
 <div id="pair"><div class="in">
 <article><label for="setAt">올해 마지막 해넘이</label><div class="t" id="tS">17:23</div><p class="left" id="lS"></p><select id="setAt"></select></article>
-<article><label for="riseAt">새해 첫 해돋이</label><div class="t" id="tR">07:47</div><p class="left" id="lR"></p><select id="riseAt"></select></article>
+<article><label for="riseAt">새해 첫 해돋이</label><div class="t" id="tR">07:47</div><p class="left" id="lR"></p><select id="riseAt" aria-label="해돋이 시각과 명소"></select><button id="see">해돋이 보기</button></article>
 </div></div></section>
 <section id="ctl"><div class="in">
 <div class="row"><button id="now" aria-pressed="true">지금 하늘</button><button id="play" aria-pressed="false">밤 건너기</button><output id="when" for="scrub"></output></div>
@@ -128,10 +130,12 @@ footer{background:var(--deep);padding-block:24px;font-size:14px;color:var(--soft
 <div class="row"><button id="send">한마디 남기기</button><button id="del" type="button" hidden>내 글 지우기</button></div><p id="msg" role="status" class="note" style="margin:0"></p></form>
 <div id="wall"></div></div></div></section>
 </main>
-<footer><div class="in">해발 0m에서 해의 윗부분이 지평선에 닿는 시각을 계산했고, 한국천문연구원 발표를 보도한 <a href="https://www.newsis.com/view/NISX20261228_0003925808">기사</a>의 주요 지역 시각과 분 단위로 맞춰 봤습니다. 산이나 건물이 있으면 실제로는 해가 더 일찍 지고 더 늦게 뜹니다. 3D 풍경에서 해가 지고 뜨는 방향과 지나가는 길도 고른 지역의 실제 방위각과 고도를 계산한 것입니다. 별자리도 그 지역과 시각에 실제로 보이는 자리에 있고, 달과 행성은 그리지 않았습니다. 별 자료는 <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>에서 가져왔습니다. 소리는 모두 직접 합성했습니다. 불꽃놀이 음악은 전통곡 올드 랭 사인, 해돋이 음악은 그리그의 「아침의 기분」을 편곡한 것입니다. 바다와 섬은 상상한 풍경이고, 해는 보기 좋게 실제보다 크게 그렸습니다. 방위각은 진북을 0°로 잰 값입니다.</div></footer>
+<footer><div class="in">해발 0m에서 해의 윗부분이 지평선에 닿는 시각을 계산했고, 한국천문연구원 발표를 보도한 <a href="https://www.newsis.com/view/NISX20261228_0003925808">기사</a>의 주요 지역 시각과 분 단위로 맞춰 봤습니다. 산이나 건물이 있으면 실제로는 해가 더 일찍 지고 더 늦게 뜹니다. 3D 풍경에서 해가 지고 뜨는 방향과 지나가는 길도 고른 지역의 실제 방위각과 고도를 계산한 것입니다. 별자리도 그 지역과 시각에 실제로 보이는 자리에 있고, 달과 행성은 그리지 않았습니다. 해돋이 명소 10곳은 위성으로 잰 표고(Copernicus DEM, © DLR e.V. 2010–2014, © Airbus Defence and Space GmbH 2014–2018, 유럽연합과 ESA가 제공한 COPERNICUS 자료), 해안선과 건물(© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자, <a href="https://overturemaps.org">Overture Maps</a>), 땅 색(Copernicus Sentinel-2 자료를 가공)으로 만들었습니다. 상생의 손, 의상대 같은 조형물과 건축물은 공개된 크기와 위치에 맞춰 직접 만든 모형이라 세부는 실물과 다릅니다. 별 자료는 <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>에서 가져왔습니다. 소리는 모두 직접 합성했습니다. 불꽃놀이 음악은 전통곡 올드 랭 사인, 해돋이 음악은 그리그의 「아침의 기분」을 편곡한 것입니다. 해넘이와 자정 불꽃놀이의 바다와 섬은 상상한 풍경이고, 해는 보기 좋게 실제보다 크게 그렸습니다. 방위각은 진북을 0°로 잰 값입니다.</div></footer>
 <script src="three.min.js"></script>
 <script src="sky.js"></script>
 <script src="sound.js"></script>
+<script src="places.js"></script>
+<script src="landmarks.js"></script>
 <script>
 {
 // NOAA 태양 위치 식. 해발 0m, 해의 윗변이 지평선에 닿는 순간(고도 -0.833도).
@@ -169,17 +173,20 @@ const PLACES = [
   ['강릉 정동진', 37.6913, 129.0327], ['포항 호미곶', 36.0766, 129.5669], ['울산 간절곶', 35.3587, 129.3606],
   ['독도', 37.2426, 131.8597], ['태안 꽃지', 36.4977, 126.3352], ['진도 세방낙조', 34.4637, 126.115],
   ['신안 가거도', 34.0722, 125.1156], ['제주 성산일출봉', 33.4581, 126.9425],
+  ['부산 해운대', 35.1585, 129.1612], ['여수 향일암', 34.5915, 127.804], ['동해 추암 촛대바위', 37.4795, 129.1601], ['양양 낙산사 의상대', 38.1259, 128.6302], ['당진 왜목마을', 37.046, 126.5277],
 ];
 
 const $=i=>document.getElementById(i), H1=36e5;
 const kst=(t,s)=>new Date(t+9*H1).toISOString().slice(11,s?19:16);
 const near=t=>Math.round(t/6e4)*6e4;
-const P=PLACES.map(([name,lat,lon])=>({name,lat,lon,set:near(sunEvent('2026-12-31',lat,lon,1)),rise:near(sunEvent('2027-01-01',lat,lon,-1))}));
+// 실제 지형으로 재현한 해돋이 명소
+const SCENE={'독도':'dokdo','울산 간절곶':'ganjeol','포항 호미곶':'homi','부산 해운대':'haeundae','여수 향일암':'hyangil','제주 성산일출봉':'seongsan','동해 추암 촛대바위':'chuam','강릉 정동진':'jeongdong','양양 낙산사 의상대':'naksan','당진 왜목마을':'waemok'};
+const P=PLACES.map(([name,lat,lon])=>({name,lat,lon,key:SCENE[name],set:near(sunEvent('2026-12-31',lat,lon,1)),rise:near(sunEvent('2027-01-01',lat,lon,-1))}));
 const T0=Date.parse('2026-12-31T16:00:00+09:00'),T1=Date.parse('2027-01-01T09:00:00+09:00');
 const NY=Date.parse('2027-01-01T00:00:00+09:00'),SHOW=10*6e4; // 자정부터 10분 동안 불꽃놀이
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 let S=0,R=10,mode='now',at=T0,room=null;
-try{const v=JSON.parse(localStorage.getItem('places'));if(P[v?.[0]]&&P[v?.[1]])[S,R]=v}catch{}
+try{const v=JSON.parse(localStorage.getItem('places'));if(P[v?.[0]]&&P[v?.[1]]?.key)[S,R]=v}catch{}
 const alt=(t,p)=>{const{dec,eot}=solar(t),m=(t/6e4)%1440,h=((m+eot+4*p.lon)/4-180)*RAD,f=p.lat*RAD;
   return Math.asin(Math.sin(f)*Math.sin(dec)+Math.cos(f)*Math.cos(dec)*Math.cos(h))/RAD+.55};
 
@@ -204,7 +211,7 @@ let snd=null; // 소리를 켜면 만들어진다
 const side=az=>Math.sin(az-view.yaw*RAD)*.8;
 function build(){
   const T=THREE,gl=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-  const scene=new T.Scene,cam=new T.PerspectiveCamera(60,1,.1,9000);cam.position.set(0,5.1,0);cam.rotation.order='YXZ';
+  const scene=new T.Scene,cam=new T.PerspectiveCamera(60,1,.1,9000),kids=()=>scene.children.length;cam.position.set(0,5.1,0);cam.rotation.order='YXZ';
   const V=()=>({value:new T.Vector3}),F=v=>({value:v});
   const U={W0:V(),W1:V(),W2:V(),E0:V(),E1:V(),E2:V(),sW:V(),sE:V(),lit:{value:new T.Vector2},cW:V(),cE:V(),night:F(0),time:F(0),px:F(1),fd:{value:[0,1,2,3].map(()=>new T.Vector2(0,1))},fc:{value:[0,1,2,3].map(()=>new T.Vector3)},fl:V(),turn:{value:new T.Matrix3},gz:V(),vp:{value:new T.Vector2(1,1)},show:F(1)};
   const lib=`uniform vec3 W0,W1,W2,E0,E1,E2,sW,sE,cW,cE;uniform vec2 lit;uniform float night,time,px;uniform vec2 fd[4];uniform vec3 fc[4];uniform vec3 fl;
@@ -223,7 +230,7 @@ function build(){
       vec3 lo=mix(W2,E2,k),hi=mix(W1,E1,k);vec3 cc=mix(hi*.82,lo*1.04+.05,smoothstep(.85,.55,f));c=mix(c,cc,m*.72);}
     float a=dot(n,sW),b=dot(n,sE);
     c=mix(c,mix(cW,vec3(1.,.95,.7),.8),smoothstep(.99845,.99858,a)*step(.01,lit.x));c=mix(c,vec3(1.,.995,.93),smoothstep(.99845,.99858,b)*step(.01,lit.y));
-    c+=(hash(gl_FragCoord.xy)-.5)/160.;gl_FragColor=vec4(c,1.);}`,{side:T.BackSide,depthWrite:false}));scene.add(dome);
+    c+=(hash(gl_FragCoord.xy)-.5)/160.;gl_FragColor=vec4(c,1.);}`,{side:T.BackSide,depthWrite:false,depthTest:false}));dome.renderOrder=-9;scene.add(dome);
   // 별과 별자리: 실제 별의 적경과 적위
   for(let i=0;i<3300;i++)rnd(); // 섬과 나무의 모양이 바뀌지 않도록 난수 순서를 맞춘다
   if(self.SKY_OK=typeof SKY==='object'){
@@ -264,6 +271,7 @@ function build(){
     c=mix(c,mix(cW,vec3(1.,.86,.6),.45),clamp(lw*1.1,0.,1.));c=mix(c,mix(cE,vec3(1.,.96,.8),.7),clamp(le*1.1,0.,1.));
     for(int i=0;i<4;i++)c+=fc[i]*(path(h,p,fd[i],wd*2.2+.05,far*.5)*.75+.05);
     c=mix(c,skyAt(normalize(vec3(v.x,.004,v.z))),smoothstep(700.,7000.,D)*.8);gl_FragColor=vec4(c,1.);}`));sea.rotation.x=-Math.PI/2;scene.add(sea);
+  const from=kids();
   // 입체물: 한 덩어리로 합쳐 한 번에 그린다
   const solidVS=`attribute vec3 col;varying vec3 w,k;void main(){k=col;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
   const solid=mat(solidVS,`varying vec3 w,k;void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w))),v=w-cameraPosition;float D=length(v);v/=D;if(dot(n,v)>0.)n=-n;
@@ -327,6 +335,15 @@ function build(){
    scene.add(new T.Points(g,mat(`attribute float s;uniform float px;void main(){vec4 q=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_PointSize=min(180.,s*px*900./-q.z);}`,`void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(1.,.82,.5,(pow(max(1.-r,0.),3.)*.8+smoothstep(.16,.1,r))*night);}`,{transparent:true,depthWrite:false,blending:T.AdditiveBlending})))}
   const beam=new T.Mesh(new T.ConeGeometry(9,150,24,1,true).translate(0,-75,0).rotateZ(Math.PI/2),mat(`varying float q;void main(){q=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,`varying float q;void main(){gl_FragColor=vec4(1.,.88,.62,pow(q,2.)*.2*night);}`,{transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}));beam.position.set(26,ly+18.3,128);scene.add(beam);
   {const b=new T.Mesh(beam.geometry,beam.material);b.rotation.y=Math.PI;beam.add(b)} // 앞뒤 두 줄기
+  // 해돋이 명소: 자정이 지나면 고른 명소의 실제 지형으로 풍경을 바꾼다
+  const home=scene.children.slice(from).filter(o=>!gulls.includes(o)),stages={};const WHO=$('who').textContent;let stage=null,asked,swap=0;
+  const kit={mat,batch,M,rnd,n2,hex,solid,U,beamMat:beam.material,boat,...(self.LANDMARKS||{})};
+  const setStage=k=>{stage=k;home.forEach(o=>{o.visible=!k});for(const q in stages)stages[q].g.visible=q===k;
+    const s=stages[k];cam.position.y=s?s.D.eye:5.1;cam.near=s?.35:.1;cam.far=s?60000:9000;sea.scale.setScalar(s?6:1);cam.last=null;dirty=true;
+    $('who').textContent=s?P.find(p=>p.key===k).name+'에서 맞는 새해 첫 해':WHO};
+  const wantStage=t=>{const k=t>=NY+SHOW&&mode!=='mid'?P[R].key:null;if(k===stage){asked=undefined;cv.style.opacity=1;return}if(k===asked)return;asked=k;
+    const ready=()=>{if(asked!==k)return;cv.style.opacity=0;clearTimeout(swap);swap=setTimeout(()=>{if(asked===k){try{if(k&&!stages[k]){stages[k]=makePlace(T,k,PLACE_DATA[k],kit);scene.add(stages[k].g)}setStage(k)}catch(e){console.warn(e);P[R].key=undefined}}cv.style.opacity=1},stage===null&&!shown?0:380)};
+    if(!k||stages[k])ready();else{$('who').textContent='명소 풍경을 불러오는 중';loadPlace(k).then(ready,()=>{$('who').textContent='명소 풍경을 불러오지 못했습니다';asked=undefined;P[R].key=undefined})}};
 
   // 불꽃놀이: 껍질마다 점 한 묶음. 꼬리는 같은 불씨를 조금 늦게 다시 그린 것이다.
   const TAIL=7,SEEDS=190,RISE=1.25,shells=[],figures={},tint=['ff3b26','ffbe32','ff4796','3aa6ff','ffd98a','3fe082','ff7d1f','a86bff'].map(hex);
@@ -419,9 +436,11 @@ function build(){
   const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;gl.setPixelRatio(ratio);gl.setSize(w,h,false);cam.aspect=w/h;U.px.value=ratio;U.vp.value.set(w,h);dirty=true};
   const ro=new ResizeObserver(size);ro.observe(cv);
   const cur={a:null,b:null,lw:null,le:null,w:null,e:null};
+  let resized=false;
   render=(ms,dt)=>{
+    if(resized){resized=false;size()} // 그린 직후에 크기를 바꾸면 한 장면이 검게 비므로 그리기 전에 바꾼다
     const t=mode==='now'?Date.now():at,aW=alt(t,P[S]),aE=alt(t,P[R]),eve=t<Date.parse('2027-01-01T00:00:00+09:00');
-    const up=a=>cut((a+9)/9,0,1),A=eve?aW:Math.min(aW-3,30),Bb=!eve?aE:Math.min(aE-3,30),k=cur.a===null||still.matches||mode==='play'?1:1-Math.exp(-dt/220);
+    const up=a=>cut((a+9)/9,0,1),A=eve?aW:Math.min(aW-3,30),Bb=!eve?aE:Math.min(aE-3,30),k=cur.a===null||still.matches||mode==='play'||mode==='dawn'?1:1-Math.exp(-dt/220);
     const to={a:A,b:Bb,lw:eve?up(aW):0,le:!eve?up(aE):0,w:eve?azim(t,P[S]):P[S].setAz,e:!eve?azim(t,P[R]):P[R].riseAz};for(const q in to)cur[q]=cur[q]===null?to[q]:cur[q]+(to[q]-cur[q])*k;
     if(Math.abs(cur.a-to.a)+Math.abs(cur.b-to.b)>.02)dirty=true;
     sky(W,cur.a).forEach((c,i)=>U['W'+i].value.set(...c));sky(E,cur.b).forEach((c,i)=>U['E'+i].value.set(...c));
@@ -435,14 +454,15 @@ function build(){
     U.night.value=cut((-3-Math.max(cur.a,cur.b))/6,0,1);
     const s=still.matches?0:ms/1000;U.time.value=s%3600;
     boats.forEach((b,i)=>{b.position.y=.2+Math.sin(s*.9+i*2)*.18;b.rotation.z=Math.sin(s*.7+i)*.035;b.rotation.x=Math.sin(s*.8+i*3)*.05});
-    gulls.forEach((g,i)=>{const[p,q,r]=g.userData,a=s*.09*q+p,R=22+r*26;const[gx,gz]=i<6?re(66,-6):rw(-62,-6);g.position.set(gx+Math.cos(a)*R,15+r*13+Math.sin(s*.4+p)*1.4,gz+Math.sin(a)*R);g.rotation.y=-a+(q>0?Math.PI:0);g.scale.set(1,.5+Math.sin(s*5+p*9)*1.1,1);g.visible=U.night.value<.6});
+    gulls.forEach((g,i)=>{const[p,q,r]=g.userData,a=s*.09*q+p,R=22+r*26;const[gx,gz]=i<6?re(66,-6):rw(-62,-6);g.position.set(gx+Math.cos(a)*R,cam.position.y+10+r*13+Math.sin(s*.4+p)*1.4,gz+Math.sin(a)*R);g.rotation.y=-a+(q>0?Math.PI:0);g.scale.set(1,.5+Math.sin(s*5+p*9)*1.1,1);g.visible=U.night.value<.6});
+    if(self.makePlace)wantStage(t);stages[stage]?.tick?.(s,U.night.value,dt);
     fireworks(t>=NY&&t<NY+SHOW,dt);
     beam.rotation.y=s*Math.PI*2/30; // 간절곶등대처럼 15초마다 한 번 비춘다: 두 줄기가 30초에 한 바퀴
-    beam.visible=U.night.value>.01;
+    beam.visible=!stage&&U.night.value>.01;
     const f=(cam.aspect<.9?68:58)/view.zoom;if(cam.fov!==f||cam.last!==cam.aspect){cam.fov=f;cam.last=cam.aspect;cam.updateProjectionMatrix()}
     cam.rotation.set(view.pitch*RAD,-view.yaw*RAD,0);gl.render(scene,cam);
     // 느린 기기에서는 해상도를 낮춰 부드럽게
-    slow=dt>42?slow+1:Math.max(0,slow-1);if(slow>24&&ratio>.8){ratio=Math.max(.75,ratio*.75);slow=0;size()}
+    slow=dt>42?slow+1:Math.max(0,slow-1);if(slow>24&&ratio>.8){ratio=Math.max(.75,ratio*.75);slow=0;resized=true}
   };
   size();
 }
@@ -498,12 +518,17 @@ function pick(s,r){S=s;R=r;$('dS').style.setProperty('--a',P[S].setAz+'deg');$('
   try{localStorage.setItem('places',JSON.stringify([S,R]))}catch{}
   room?.presence({s:S,r:R}).catch(()=>{});clock();draw(last)}
 
-$('setAt').innerHTML=$('riseAt').innerHTML=P.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');
-for(const[id,k]of[['oS','set'],['oR','rise']]){const v=P.map(p=>p[k]),lo=Math.min(...v),hi=Math.max(...v);
-  $(id).innerHTML=P.map((p,i)=>[p,i]).sort((a,b)=>a[0][k]-b[0][k]).map(([p,i])=>`<li><button data-k="${k}" data-i="${i}"><b>${kst(p[k])}</b><span>${p.name}</span><i style="--x:${4+92*(p[k]-lo)/(hi-lo)}%"></i></button></li>`).join('');
-  $(id).onclick=e=>{const b=e.target.closest('button');if(b)k==='set'?pick(+b.dataset.i,R):pick(S,+b.dataset.i)}}
+$('setAt').innerHTML=P.slice(0,16).map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');
+const spots=P.map((p,i)=>[p,i]).filter(v=>v[0].key).sort((a,b)=>a[0].rise-b[0].rise);
+$('riseAt').innerHTML=spots.map(([p,i])=>`<option value="${i}">${kst(p.rise)} ${p.name}</option>`).join('');
+for(const[id,k]of[['oS','set'],['oR','rise']]){const at0=P.map((p,i)=>[p,i]).filter(([p,i])=>k==='set'?i<16:p.key),v=at0.map(q=>q[0][k]),lo=Math.min(...v),hi=Math.max(...v);
+  $(id).innerHTML=at0.sort((a,b)=>a[0][k]-b[0][k]).map(([p,i])=>`<li><button data-k="${k}" data-i="${i}"><b>${kst(p[k])}</b><span>${p.name}</span><i style="--x:${4+92*(p[k]-lo)/(hi-lo)}%"></i></button></li>`).join('');
+  $(id).onclick=e=>{const b=e.target.closest('button');if(b)k==='set'?pick(+b.dataset.i,R):dawnAt(+b.dataset.i)}}
 $('live').innerHTML=['해넘이 생중계','간절곶 해돋이','정동진 해돋이','호미곶 해돋이','2027 해맞이'].map(q=>`<li><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&amp;sp=EgJAAQ%253D%253D">${q}</a></li>`).join('');
-$('setAt').onchange=e=>pick(+e.target.value,R);$('riseAt').onchange=e=>pick(S,+e.target.value);
+$('setAt').onchange=e=>pick(+e.target.value,R);$('riseAt').onchange=e=>dawnAt(+e.target.value);
+// 시각을 고르면 그때 해가 뜨는 명소로 가서 해돋이를 본다
+function dawnAt(i){pick(S,i);at=P[i].rise-9*6e4;view.auto=false;$('hint').hidden=true;view.vy=view.vp=0;view.goal=view.tilt=null;view.yaw=P[i].riseAz-(cv.clientWidth<cv.clientHeight?0:3);view.pitch=3;if(scrollY>200)scrollTo({top:0,behavior:still.matches?'auto':'smooth'});go(still.matches?'scrub':'dawn');if(still.matches)at=P[i].rise+6*6e4}
+$('see').onclick=()=>dawnAt(R);
 $('now').onclick=()=>go('now');
 $('play').onclick=()=>{if(mode==='play')return go('scrub');at=P[S].set-40*6e4;view.auto=!still.matches;view.goal=null;view.pitch=3;$('hint').hidden=true;go('play')};
 $('scrub').oninput=e=>{at=T0+(T1-T0)*e.target.value/1000;go('scrub')};
@@ -538,10 +563,11 @@ $('snd').onclick=async()=>{
 document.addEventListener('visibilitychange',()=>{if(ac&&$('snd').getAttribute('aria-pressed')==='true')(document.hidden?ac.suspend():ac.resume()).catch(()=>{})});
 function frame(ms){const dt=Math.min(100,ms-last);last=ms;
   if(mode==='mid'){at=NY-10400+Date.now()-begun;if(at>NY+52e3)go('now');else clock()}
+  if(mode==='dawn'){at+=36*dt;$('scrub').value=(at-T0)/(T1-T0)*1000;if(at>P[R].rise+22*6e4)go('scrub')}
   if(mode==='play'){ // 해가 지고 뜰 때는 천천히, 한밤은 빠르게
     const n=Math.min(Math.abs(at-P[S].set),Math.abs(at-P[R].rise)),v=at>NY-2*6e4&&at<NY+SHOW?1e5:n<50*6e4?9e5:6e6;at+=v*dt/1000;$('scrub').value=(at-T0)/(T1-T0)*1000;
     if(at>P[R].rise+45*6e4)go('scrub');else clock()}
-  if((scrollY<cv.clientHeight||hero.classList.contains('big'))){look(ms,dt);if(dirty||!still.matches||mode==='play'){dirty=false;render(ms,ms-shown);shown=ms}}
+  if((scrollY<cv.clientHeight||hero.classList.contains('big'))){look(ms,dt);if(dirty||!still.matches||mode==='play'||mode==='dawn'){dirty=false;render(ms,ms-shown);shown=ms}}
   count();requestAnimationFrame(frame)}
 pick(S,R);go('now');setInterval(()=>{clock();count();if(still.matches)draw()},1000);requestAnimationFrame(frame);
 
