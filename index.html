@@ -207,6 +207,7 @@ const cv=$('cv'),view={yaw:Date.now()<P[S].set?P[S].setAz-4:P[R].riseAz+4,pitch:
 let dirty=true,render=()=>{};
 const draw=()=>{dirty=true};
 const turn=y=>{view.goal=view.yaw+((y-view.yaw)%360+540)%360-180;view.vy=view.vp=0;dirty=true};
+let visit=false; // 해돋이 명소를 직접 고르면 자정 전에도 그곳을 보여 준다
 let snd=null; // 소리를 켜면 만들어진다
 const side=az=>Math.sin(az-view.yaw*RAD)*.8;
 function build(){
@@ -341,7 +342,7 @@ function build(){
   const setStage=k=>{stage=k;home.forEach(o=>{o.visible=!k});for(const q in stages)stages[q].g.visible=q===k;
     const s=stages[k];cam.position.y=s?s.D.eye:5.1;cam.near=s?.35:.1;cam.far=s?60000:9000;sea.scale.setScalar(s?6:1);cam.last=null;dirty=true;
     $('who').textContent=s?P.find(p=>p.key===k).name+'에서 맞는 새해 첫 해':WHO};
-  const wantStage=t=>{const k=t>=NY+SHOW&&mode!=='mid'?P[R].key:null;if(k===stage){asked=undefined;cv.style.opacity=1;return}if(k===asked)return;asked=k;
+  const wantStage=t=>{const k=t>=NY+SHOW||visit&&t<NY-6e4?P[R].key:null;if(k===stage){asked=undefined;cv.style.opacity=1;return}if(k===asked)return;asked=k;
     const ready=()=>{if(asked!==k)return;cv.style.opacity=0;clearTimeout(swap);swap=setTimeout(()=>{if(asked===k){try{if(k&&!stages[k]){stages[k]=makePlace(T,k,PLACE_DATA[k],kit);scene.add(stages[k].g)}setStage(k)}catch(e){console.warn(e);P[R].key=undefined}}cv.style.opacity=1},stage===null&&!shown?0:380)};
     if(!k||stages[k])ready();else{$('who').textContent='명소 풍경을 불러오는 중';loadPlace(k).then(ready,()=>{$('who').textContent='명소 풍경을 불러오지 못했습니다';asked=undefined;P[R].key=undefined})}};
 
@@ -523,14 +524,16 @@ const spots=P.map((p,i)=>[p,i]).filter(v=>v[0].key).sort((a,b)=>a[0].rise-b[0].r
 $('riseAt').innerHTML=spots.map(([p,i])=>`<option value="${i}">${kst(p.rise)} ${p.name}</option>`).join('');
 for(const[id,k]of[['oS','set'],['oR','rise']]){const at0=P.map((p,i)=>[p,i]).filter(([p,i])=>k==='set'?i<16:p.key),v=at0.map(q=>q[0][k]),lo=Math.min(...v),hi=Math.max(...v);
   $(id).innerHTML=at0.sort((a,b)=>a[0][k]-b[0][k]).map(([p,i])=>`<li><button data-k="${k}" data-i="${i}"><b>${kst(p[k])}</b><span>${p.name}</span><i style="--x:${4+92*(p[k]-lo)/(hi-lo)}%"></i></button></li>`).join('');
-  $(id).onclick=e=>{const b=e.target.closest('button');if(b)k==='set'?pick(+b.dataset.i,R):dawnAt(+b.dataset.i)}}
+  $(id).onclick=e=>{const b=e.target.closest('button');if(b)k==='set'?evening(+b.dataset.i):visitAt(+b.dataset.i)}}
 $('live').innerHTML=['해넘이 생중계','간절곶 해돋이','정동진 해돋이','호미곶 해돋이','2027 해맞이'].map(q=>`<li><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&amp;sp=EgJAAQ%253D%253D">${q}</a></li>`).join('');
-$('setAt').onchange=e=>pick(+e.target.value,R);$('riseAt').onchange=e=>dawnAt(+e.target.value);
-// 시각을 고르면 그때 해가 뜨는 명소로 가서 해돋이를 본다
-function dawnAt(i){pick(S,i);at=P[i].rise-9*6e4;view.auto=false;$('hint').hidden=true;view.vy=view.vp=0;view.goal=view.tilt=null;view.yaw=P[i].riseAz-(cv.clientWidth<cv.clientHeight?0:3);view.pitch=3;if(scrollY>200)scrollTo({top:0,behavior:still.matches?'auto':'smooth'});go(still.matches?'scrub':'dawn');if(still.matches)at=P[i].rise+6*6e4}
+const evening=i=>{visit=false;pick(i,R)};$('setAt').onchange=e=>evening(+e.target.value);$('riseAt').onchange=e=>visitAt(+e.target.value);
+// 명소를 고르면 보고 있던 시각은 그대로 두고 장소만 옮긴다
+function visitAt(i){visit=true;view.auto=false;$('hint').hidden=true;view.tilt=3;turn(P[i].riseAz-(cv.clientWidth<cv.clientHeight?0:3));if(scrollY>200)scrollTo({top:0,behavior:still.matches?'auto':'smooth'});pick(S,i)}
+// 해돋이 보기: 고른 명소의 해 뜨기 직전으로 시각을 옮겨 재생한다
+function dawnAt(i){visitAt(i);at=P[i].rise-9*6e4;go(still.matches?'scrub':'dawn');if(still.matches)at=P[i].rise+6*6e4}
 $('see').onclick=()=>dawnAt(R);
 $('now').onclick=()=>go('now');
-$('play').onclick=()=>{if(mode==='play')return go('scrub');at=P[S].set-40*6e4;view.auto=!still.matches;view.goal=null;view.pitch=3;$('hint').hidden=true;go('play')};
+$('play').onclick=()=>{if(mode==='play')return go('scrub');visit=false;at=P[S].set-40*6e4;view.auto=!still.matches;view.goal=null;view.pitch=3;$('hint').hidden=true;go('play')};
 $('scrub').oninput=e=>{at=T0+(T1-T0)*e.target.value/1000;go('scrub')};
 // 자정: 10초부터 세고, 남쪽 등대 위로 불꽃놀이
 const south=()=>{$('hint').hidden=true;view.auto=false;turn(180);view.tilt=9};
