@@ -302,6 +302,7 @@ function build(){
   {const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(lamps.flatMap(l=>l.slice(0,3)),3));g.setAttribute('s',new T.Float32BufferAttribute(lamps.map(l=>l[3]),1));
    scene.add(new T.Points(g,mat(`attribute float s;uniform float px;void main(){vec4 q=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_PointSize=min(180.,s*px*900./-q.z);}`,`void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(1.,.82,.5,(pow(max(1.-r,0.),3.)*.8+smoothstep(.16,.1,r))*night);}`,{transparent:true,depthWrite:false,blending:T.AdditiveBlending})))}
   const beam=new T.Mesh(new T.ConeGeometry(9,150,24,1,true).translate(0,-75,0).rotateZ(Math.PI/2),mat(`varying float q;void main(){q=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,`varying float q;void main(){gl_FragColor=vec4(1.,.88,.62,pow(q,2.)*.2*night);}`,{transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}));beam.position.set(26,ly+18.3,128);scene.add(beam);
+  {const b=new T.Mesh(beam.geometry,beam.material);b.rotation.y=Math.PI;beam.add(b)} // 앞뒤 두 줄기
 
   // 불꽃놀이: 껍질마다 점 한 묶음. 꼬리는 같은 불씨를 조금 늦게 다시 그린 것이다.
   const TAIL=7,SEEDS=190,RISE=1.25,shells=[],figures={},tint=['ff3b26','ffbe32','ff4796','3aa6ff','ffd98a','3fe082','ff7d1f','a86bff'].map(hex);
@@ -406,7 +407,8 @@ function build(){
     boats.forEach((b,i)=>{b.position.y=.2+Math.sin(s*.9+i*2)*.18;b.rotation.z=Math.sin(s*.7+i)*.035;b.rotation.x=Math.sin(s*.8+i*3)*.05});
     gulls.forEach((g,i)=>{const[p,q,r]=g.userData,a=s*.09*q+p,R=22+r*26;const[gx,gz]=i<6?re(66,-6):rw(-62,-6);g.position.set(gx+Math.cos(a)*R,15+r*13+Math.sin(s*.4+p)*1.4,gz+Math.sin(a)*R);g.rotation.y=-a+(q>0?Math.PI:0);g.scale.set(1,.5+Math.sin(s*5+p*9)*1.1,1);g.visible=U.night.value<.6});
     fireworks(t>=NY&&t<NY+SHOW,dt);
-    beam.rotation.y=s*.5;beam.visible=U.night.value>.01;
+    beam.rotation.y=s*Math.PI*2/30; // 간절곶등대처럼 15초마다 한 번 비춘다: 두 줄기가 30초에 한 바퀴
+    beam.visible=U.night.value>.01;
     const f=(cam.aspect<.9?68:58)/view.zoom;if(cam.fov!==f||cam.last!==cam.aspect){cam.fov=f;cam.last=cam.aspect;cam.updateProjectionMatrix()}
     cam.rotation.set(view.pitch*RAD,-view.yaw*RAD,0);gl.render(scene,cam);
     // 느린 기기에서는 해상도를 낮춰 부드럽게
