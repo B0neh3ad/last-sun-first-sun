@@ -37,6 +37,7 @@ h1{font-size:clamp(32px,5.4vw,52px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-
 @media(prefers-reduced-motion:reduce){#count b,#count .w span{animation:none}#count i{display:none}#count.wish{transition:none}}
 #nav{position:absolute;top:22px;right:max(16px,calc(50vw - 604px + 2vw));display:grid;gap:8px;justify-items:center;width:68px}
 #nav button{width:100%;padding:0;background:#081d2699;border-color:#ffffff66;font-weight:500}
+#zoom{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}
 #nav button:hover{background:#081d26dd}#nav button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
 #comp{position:relative;width:68px;height:68px;border-radius:50%;background:#081d26b3;border:1px solid #ffffff66}
 #comp::before{content:"";position:absolute;left:50%;top:-1px;margin-left:-6px;border:6px solid transparent;border-top:9px solid var(--ink)}
@@ -100,7 +101,7 @@ footer{background:var(--deep);padding-block:24px;font-size:14px;color:var(--soft
 <div id="count" aria-hidden="true"></div><p id="told" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
 <p id="hint">끌어서 둘러보세요</p>
 <div id="nav"><div id="comp" role="img" aria-label="나침반"><div id="dial"><span style="--a:0deg"><b>북</b></span><span style="--a:90deg"><b>동</b></span><span style="--a:180deg"><b>남</b></span><span style="--a:270deg"><b>서</b></span><u id="dS"></u><u id="dR"></u></div></div>
-<button id="back" title="해가 지는 쪽과 뜨는 쪽으로 시선 돌리기">해돋이</button><button id="stars" aria-pressed="false" hidden>별자리</button><button id="in" aria-label="확대">+</button><button id="out" aria-label="축소">−</button><button id="full" aria-pressed="false">크게</button></div>
+<button id="back" title="해가 지는 쪽과 뜨는 쪽으로 시선 돌리기">해돋이</button><button id="stars" aria-pressed="false" hidden>별자리</button><div id="zoom"><button id="in" aria-label="확대">+</button><button id="out" aria-label="축소">−</button></div><button id="full" aria-pressed="false">크게</button><button id="snd" aria-pressed="false" title="파도와 음악, 불꽃 소리">소리</button></div>
 <div id="pair"><div class="in">
 <article><label for="setAt">올해 마지막 해넘이</label><div class="t" id="tS">17:23</div><p class="left" id="lS"></p><select id="setAt"></select></article>
 <article><label for="riseAt">새해 첫 해돋이</label><div class="t" id="tR">07:47</div><p class="left" id="lR"></p><select id="riseAt"></select></article>
@@ -127,9 +128,10 @@ footer{background:var(--deep);padding-block:24px;font-size:14px;color:var(--soft
 <div class="row"><button id="send">한마디 남기기</button><button id="del" type="button" hidden>내 글 지우기</button></div><p id="msg" role="status" class="note" style="margin:0"></p></form>
 <div id="wall"></div></div></div></section>
 </main>
-<footer><div class="in">해발 0m에서 해의 윗부분이 지평선에 닿는 시각을 계산했고, 한국천문연구원 발표를 보도한 <a href="https://www.newsis.com/view/NISX20261228_0003925808">기사</a>의 주요 지역 시각과 분 단위로 맞춰 봤습니다. 산이나 건물이 있으면 실제로는 해가 더 일찍 지고 더 늦게 뜹니다. 3D 풍경에서 해가 지고 뜨는 방향과 지나가는 길도 고른 지역의 실제 방위각과 고도를 계산한 것입니다. 별자리도 그 지역과 시각에 실제로 보이는 자리에 있고, 달과 행성은 그리지 않았습니다. 별 자료는 <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>에서 가져왔습니다. 바다와 섬은 상상한 풍경이고, 해는 보기 좋게 실제보다 크게 그렸습니다. 방위각은 진북을 0°로 잰 값입니다.</div></footer>
+<footer><div class="in">해발 0m에서 해의 윗부분이 지평선에 닿는 시각을 계산했고, 한국천문연구원 발표를 보도한 <a href="https://www.newsis.com/view/NISX20261228_0003925808">기사</a>의 주요 지역 시각과 분 단위로 맞춰 봤습니다. 산이나 건물이 있으면 실제로는 해가 더 일찍 지고 더 늦게 뜹니다. 3D 풍경에서 해가 지고 뜨는 방향과 지나가는 길도 고른 지역의 실제 방위각과 고도를 계산한 것입니다. 별자리도 그 지역과 시각에 실제로 보이는 자리에 있고, 달과 행성은 그리지 않았습니다. 별 자료는 <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>에서 가져왔습니다. 소리는 모두 직접 합성했습니다. 불꽃놀이 음악은 전통곡 올드 랭 사인, 해돋이 음악은 그리그의 「아침의 기분」을 편곡한 것입니다. 바다와 섬은 상상한 풍경이고, 해는 보기 좋게 실제보다 크게 그렸습니다. 방위각은 진북을 0°로 잰 값입니다.</div></footer>
 <script src="three.min.js"></script>
 <script src="sky.js"></script>
+<script src="sound.js"></script>
 <script>
 {
 // NOAA 태양 위치 식. 해발 0m, 해의 윗변이 지평선에 닿는 순간(고도 -0.833도).
@@ -198,6 +200,8 @@ const cv=$('cv'),view={yaw:Date.now()<P[S].set?P[S].setAz-4:P[R].riseAz+4,pitch:
 let dirty=true,render=()=>{};
 const draw=()=>{dirty=true};
 const turn=y=>{view.goal=view.yaw+((y-view.yaw)%360+540)%360-180;view.vy=view.vp=0;dirty=true};
+let snd=null; // 소리를 켜면 만들어진다
+const side=az=>Math.sin(az-view.yaw*RAD)*.8;
 function build(){
   const T=THREE,gl=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
   const scene=new T.Scene,cam=new T.PerspectiveCamera(60,1,.1,9000);cam.position.set(0,5.1,0);cam.rotation.order='YXZ';
@@ -405,7 +409,8 @@ function build(){
       if((wait-=d)<0){const near=next-clockF<1.6||Object.values(figures).some(f=>f.m.visible&&f.age<RISE+2.4),big=figures.year.m.visible&&figures.year.age<RISE+2.3,q=Math.random()<.5?-1:1;if(!big)launch(0,near?q:0);if(!big&&Math.random()<.45)launch(.15,near?-q:0);wait=.25+Math.random()*.55}}
     U.fl.value.set(0,0,0);const hot=[];
     for(const f of all()){if(!f.m.visible)continue;f.age+=d;f.u.k.value.x=Math.max(0,f.age);if(f.age>f.life){f.m.visible=false;f.age=-1;continue}
-      const t=f.age-RISE;if(t>0)hot.push([Math.exp(-t*1.5/f.w)*Math.min(1,t*14),f])}
+      const t=f.age-RISE;if(!still.matches&&snd){if(f.age>0&&f.age-d<=0&&Math.random()<.45)snd.rise(side(f.az));if(t>=0&&t-d<0){const z=f.u.k.value.z;snd.boom(z===7?'crackle':z===3?'picture':'',side(f.az),z===3?1.1:.8)}}
+      if(t>0)hot.push([Math.exp(-t*1.5/f.w)*Math.min(1,t*14),f])}
     hot.sort((a,b)=>b[0]-a[0]);
     for(let i=0;i<4;i++){const[g,f]=hot[i]||[0];if(f){U.fd.value[i].set(Math.sin(f.az),-Math.cos(f.az));U.fc.value[i].set(...f.col.map(v=>v*g*.8));U.fl.value.add(U.fc.value[i])}else U.fc.value[i].set(0,0,0)}
     U.fl.value.multiplyScalar(.45)};
@@ -512,7 +517,7 @@ function count(){
   if(!(d<=0&&d>-SHOW)||mode==='scrub')since=0;else if(!since)since=performance.now();
   const e=since?performance.now()-since:0;
   const n=real&&d>0&&d<=1e4?String(Math.ceil(d/1000)):since&&e<1700?'2027':since&&e<17e3?'wish':since&&e<18300?'bye':'';
-  if(n===shownAs)return;shownAs=n;const c=$('count');
+  if(n===shownAs)return;shownAs=n;if(n==='2027')snd?.cheer();else if(+n)snd?.tick(+n);const c=$('count');
   if(n==='bye')return c.classList.add('bye');
   c.className=n==='wish'?'wish':'';
   if(n==='wish'){let i=0;const f=document.createDocumentFragment();put($('told'),'2027년, 새해 복 많이 받으세요');
@@ -522,6 +527,15 @@ function count(){
       for(const[n,v]of Object.entries({x:14+q*72+'%',d:q*950+120+'ms',u:Math.cos(a)*l+'px',v:Math.sin(a)*l*.8+30+'px',z:3+Math.random()*5+'px',c:['#ffd36b','#ff6a4a','#fff4ea','#ff8fb0','#ffb040'][k%5]}))x.style.setProperty('--'+n,v);f.append(x)}
     c.replaceChildren(f)}
   else if(n){const b=document.createElement('b');b.textContent=n;c.replaceChildren(b);put($('told'),n)}else c.replaceChildren()}
+// 보고 있는 시각에 어울리는 소리
+const mood=()=>{const t=mode==='now'?Date.now():at;return t>=NY-10500&&t<NY?'hush':t>=NY&&t<NY+SHOW?'party':t>P[R].rise-20*6e4&&t<P[R].rise+2*H1?'dawn':'calm'};
+let ac=null;
+$('snd').onclick=async()=>{
+  if(!ac){const A=self.AudioContext||self.webkitAudioContext;if(!A){$('snd').disabled=true;return}
+    ac=new A;snd=makeSound(ac,ac.destination);setInterval(()=>{if(ac.state==='running'){snd.scene(mood());snd.pump()}},120)}
+  const on=$('snd').getAttribute('aria-pressed')!=='true';$('snd').setAttribute('aria-pressed',on);
+  try{await(on?ac.resume():ac.suspend())}catch{}};
+document.addEventListener('visibilitychange',()=>{if(ac&&$('snd').getAttribute('aria-pressed')==='true')(document.hidden?ac.suspend():ac.resume()).catch(()=>{})});
 function frame(ms){const dt=Math.min(100,ms-last);last=ms;
   if(mode==='mid'){at=NY-10400+Date.now()-begun;if(at>NY+52e3)go('now');else clock()}
   if(mode==='play'){ // 해가 지고 뜰 때는 천천히, 한밤은 빠르게
